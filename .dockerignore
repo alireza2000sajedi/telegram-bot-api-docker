@@ -1,0 +1,6 @@
+# Never send secrets or local state to the Docker build context.
+.env
+.git
+backups/
+*.zip
+*.log

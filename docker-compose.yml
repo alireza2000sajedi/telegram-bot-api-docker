@@ -1,0 +1,49 @@
+services:
+  telegram-bot-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        TELEGRAM_BOT_API_REF: ${TELEGRAM_BOT_API_REF:-master}
+    image: telegram-bot-api:local
+    container_name: telegram-bot-api
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:?Set TELEGRAM_API_ID in .env}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?Set TELEGRAM_API_HASH in .env}
+    volumes:
+      - telegram_bot_api_data:/var/lib/telegram-bot-api
+    expose:
+      - "8081"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: telegram-bot-api-caddy
+    restart: unless-stopped
+    depends_on:
+      - telegram-bot-api
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  telegram_bot_api_data:
+  caddy_data:
+  caddy_config:

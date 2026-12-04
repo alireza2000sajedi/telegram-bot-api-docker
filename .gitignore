@@ -1,0 +1,16 @@
+# Runtime secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# TLS/private keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local state and backups
+backups/
+*.log
+*.zip
+.DS_Store
